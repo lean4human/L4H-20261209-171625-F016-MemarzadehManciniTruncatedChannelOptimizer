@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "K = 1 still has two distinct endpoint labels. N = 0 and N = K, both epsilon endpoints and t = 0 remain within the quantified ranges.",
+      "clause": "parameter-domain",
+      "conclusion": "The proposition is universally quantified over the full permitted ranges, with the same truncation used for each input and candidate.",
+      "definitions": "The Fock basis has labels 0 through K. Fin (K + 1) indexes the complex matrices and kets, and its values give the diagonal number operator in lines 46–47.",
+      "dependencies": "Read this quantifier guard together with Index, State, Ket and numberOperator in the same frozen Target.lean.",
+      "hypotheses": "K is at least one, N lies in the closed interval [0,K], epsilon lies in [0,1], and the evolution time is nonnegative.",
+      "nonvacuity": "Each permitted energy has a density matrix with diagonal masses 1 − N/K at label zero and N/K at label K.",
+      "quantifiers": "For each natural truncation K and all real N, epsilon and t, the six inequalities guard the same existential optimizer assertion.",
+      "scope_and_credit": "Section II, Eq. (1) gives epsilon and the dynamics. Section IV, Conjecture 1 fixes dimension K+1 and Eq. (9) gives the energy constraint.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At f = 0 the j = 0 operator is the identity and the positive j terms vanish. At c = j the survival factor has exponent zero.",
+      "clause": "amplitude-kraus",
+      "conclusion": "The entry condition r+j=c implements the lowering ket-bra |c−j⟩⟨c|, and all other entries vanish.",
+      "definitions": "The coefficient is the square root of the binomial coefficient times (1−f) raised to (c−j)/2 times f raised to j/2. Lean takes the real square roots before integer powers.",
+      "dependencies": "The amplitude component is multiplied on the left of phaseKraus in lossDephasingChannel, which supplies the same f as the manuscript.",
+      "hypotheses": "The time and epsilon bounds give 0 ≤ f < 1 with f = 1 − exp(−2(1−epsilon)t), so the real roots give the displayed powers.",
+      "nonvacuity": "The range includes j = 0 for every K. The operator sends the vacuum to itself for j = 0 at every permitted parameter pair.",
+      "quantifiers": "The loss label j is in Fin (K+1). For each column c from j to K, exactly the row c−j has the specified coefficient.",
+      "scope_and_credit": "Memarzadeh and Mancini, Eq. (4), PDF p. 2. The Fock support changes the upper basis label to K.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With eta = 0, the k = 0 term is the identity and higher k terms vanish. At label zero, the k = 0 diagonal entry is one.",
+      "clause": "phase-kraus",
+      "conclusion": "The formula preserves the Fock label inside each phase operator, and the paired exponentials and factorial implement Eq. (5).",
+      "definitions": "The diagonal coefficient is the square root of (2c² eta)^k/k! multiplied by exp(−c² eta), with eta = epsilon t.",
+      "dependencies": "lossDephasingChannel supplies eta = epsilon t and uses a natural-indexed infinite sum of the phase contributions.",
+      "hypotheses": "Nonnegative epsilon and t ensure nonnegative eta. Each factorial is positive and each input and output label lies in the truncated basis.",
+      "nonvacuity": "At any eta the k = 0 diagonal contains exp(−c² eta), which is positive for every finite Fock label.",
+      "quantifiers": "Each k ranges over all natural numbers. At fixed k, the only supported entries are diagonal at labels c in 0 through K.",
+      "scope_and_credit": "Memarzadeh and Mancini, Eq. (5), PDF p. 2. The finite upper bound applies to c, while the phase index k retains its original range.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At t = 0 the combined map is the identity. At epsilon = 0 it is pure loss, and at epsilon = 1 it is pure phase damping.",
+      "clause": "kraus-channel",
+      "conclusion": "The finite-by-infinite sum realizes the restriction of the channel explicitly cited in Conjecture 1. No loss term with j>K can act on the truncated input.",
+      "definitions": "The summand is (A_j P_k) ρ (A_j P_k)†, with Lean matrix multiplication, conjugate transpose, the displayed loss parameter and eta = epsilon t.",
+      "dependencies": "The construction uses amplitudeKraus and phaseKraus from the same target. For fixed matrix labels the phase products have factorial denominators, ensuring entrywise convergence.",
+      "hypotheses": "The input has Fock labels 0 through K and lowering preserves those labels. With real nonnegative eta the products in each matrix entry are bounded by exponential series.",
+      "nonvacuity": "The vacuum projector maps to itself because only the j=k=0 term acts on the vacuum. The comparison states can also have every allowed positive energy.",
+      "quantifiers": "For each permitted pair epsilon,t and each complex input matrix, the outer sum is over all j in Fin (K+1) and the inner sum is over k in ℕ.",
+      "scope_and_credit": "The channel is Eq. (3) with E_jk=A_j P_k and Eqs. (4)–(5). Applying it to the kappa coherence gives the power (1−f)^(K/2), also obtained from Eq. (7). The Section III displayed expansion prints power K.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At energies zero and K, the positivity and trace conditions concentrate the diagonal mass at the associated endpoint. Positivity then forces all other entries to vanish.",
+      "clause": "admissible-energy",
+      "conclusion": "The allowable comparator inputs are precisely density matrices with that energy, including mixtures and the rank-one states in the two families.",
+      "definitions": "The density input is positive semidefinite with trace one. Its energy is the sum of the Fock diagonal entries weighted by the labels 0 through K.",
+      "dependencies": "Matrix.diagonal is the number operator and Matrix.trace computes the trace. For normalized kets, rankOneDensity supplies a density matrix.",
+      "hypotheses": "The trace equality is exact. Positive semidefiniteness gives real diagonal entries, so the real-part equality in Lean recovers the real energy in Eq. (9).",
+      "nonvacuity": "The diagonal mixture with weights 1−N/K and N/K at the endpoint labels witnesses admissibility across the full energy interval.",
+      "quantifiers": "The admissible predicate applies to every complex (K+1)-square input at the universally fixed real mean energy N.",
+      "scope_and_credit": "Equation (9) and Section IV Lemma 2 support the exact constraint and comparison over all density inputs. Lemma 2 permits reduction to pure ones.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At mu = 0 the ket is the vacuum and at mu = 1 it is |M⟩. Any convention permitting M = 0 only adds the vacuum, already represented by M = 1, mu = 0.",
+      "clause": "binomial-family",
+      "conclusion": "The resulting normalized ket lies in the first permitted optimizer family at the same energy used by the comparison.",
+      "definitions": "For n ≤ M, binomialKet assigns the nonnegative real square root of choose(M,n) mu^n (1−mu)^(M−n) as a complex coefficient and assigns zero above M.",
+      "dependencies": "The binomial theorem gives normalization and the binomial mean gives the stated energy. rankOneDensity is the outer-product map used in the entropy comparison.",
+      "hypotheses": "The truncation contains the entire support because M ≤ K. The condition M mu = N gives the exact mean energy under the binomial probabilities.",
+      "nonvacuity": "Taking M=K and mu=N/K gives a valid first-family candidate at every allowed K,N, including the endpoints.",
+      "quantifiers": "The first branch chooses a natural M from 1 through K and a real mu from zero through one with M mu = N, as enforced by candidate at lines 78–81.",
+      "scope_and_credit": "Eq. (14), the energy equation immediately below it and the range from the ceiling of N to K in Section IV specify this family. Conjecture 1 leaves M free within it.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N=0 all phases give the vacuum. At N=K the ket is a phased copy of |K⟩, and the rank-one density removes the global phase.",
+      "clause": "kappa-family",
+      "conclusion": "The squared moduli add to one and their energy is K times N/K, so every allowed phase represents a candidate with the comparator energy N.",
+      "definitions": "The vacuum coefficient is sqrt(1−N/K). The K coefficient is sqrt(N/K) exp(i alpha K), and each intermediate coefficient is zero.",
+      "dependencies": "kappaKet defines the coefficients and candidate admits the full real phase family. rankOneDensity turns the ket into the projector used with the channel.",
+      "hypotheses": "K≥1 makes N/K well-defined, and 0≤N≤K makes both radicands nonnegative. The exponential phase has modulus one.",
+      "nonvacuity": "Choosing alpha=0 provides a candidate for each allowed K,N, including energies in the interior of the interval.",
+      "quantifiers": "The second branch chooses any real alpha, as stated in candidate. For each permitted K,N, the two specified support labels are distinct.",
+      "scope_and_credit": "Equation (11), p. 2, is the family referenced by Conjecture 1, p. 4. The limiting statement of Theorem 1 concerns a separate infinite-dimensional regime.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both entropies assign zero to a zero eigenvalue by the continuous convention. Pure states with spectrum one followed by zeros are covered.",
+      "clause": "entropy",
+      "conclusion": "The base change preserves equality, the non-strict minimizing comparison, and the strict inequality used in the registered refutation.",
+      "definitions": "The manuscript gives the von Neumann entropy in bits and Lean uses Real.negMulLog on Hermitian eigenvalues. Nats equal bits multiplied by the common positive factor ln(2).",
+      "dependencies": "h.eigenvalues gives the Hermitian spectrum, and Real.negMulLog encodes the natural logarithm version of the same summands.",
+      "hypotheses": "Kraus conjugation sends positive inputs to Hermitian positive outputs. The candidate kets are normalized and the same channel acts on all comparator inputs.",
+      "nonvacuity": "At t=0 every permitted candidate gives entropy zero, and the target comparison still tests actual admissible states, including mixed ones.",
+      "quantifiers": "The spectral sum uses every eigenvalue of each finite output density matrix in both sides of the same optimization inequality.",
+      "scope_and_credit": "Eq. (10), p. 2, supplies the entropy functional. The mathematical comparison is unchanged by the manuscript and Lean using different units.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The weak inequality includes ties between the families and limiting parameter choices such as t=0. Each endpoint energy still has a normalized candidate.",
+      "clause": "optimizer",
+      "conclusion": "The candidate output entropy is at most the comparator output entropy. This is the positive existence claim whose negation is supplied by the separate upstream theorem.",
+      "definitions": "candidate is the disjunction of the two fixed-energy ket families. rankOneDensity is the matrix outer product, with entries phi_i times conjugate(phi_j).",
+      "dependencies": "candidate, rankOneDensity, lossDephasingChannel, admissible and vonNeumannEntropy jointly implement the quantifier body in the frozen target.",
+      "hypotheses": "Both sides use the same Fock truncation, epsilon, t and fixed input energy. Comparator states include every positive semidefinite trace-one matrix at that energy.",
+      "nonvacuity": "Each family has a feasible member for every parameter tuple. The existence assertion requires a feasible member that minimizes against the entire nonempty energy slice.",
+      "quantifiers": "For all admissible parameter quadruples there exists a single ket in the union of the Eq. (14) and Eq. (11) families that works for every admissible rho.",
+      "scope_and_credit": "Memarzadeh and Mancini posed Conjecture 1 and supplied numerical evidence in arXiv v1. TrureTuring is credited separately with the subsequent qutrit refutation.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "c7da7804b13f3ceee3234814c2ed01bd2ed21bf78f458e8290d12bc92f3d322d",
+  "repository": "lean4human/L4H-20261209-171625-F016-MemarzadehManciniTruncatedChannelOptimizer",
+  "reviewer_operation": "site-review--TYeC_EROz25UE2LrQQO7mv9TC3oc1A3fFl--yjjhbU",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The nine anchors cover the full quantified statement and each mathematical component in the frozen manuscript: cutoff and parameter bounds, both Kraus operators and their composition, the exact energy slice, both normalized ket families, the spectral entropy, and the minimizing inequality with its quantifier order. The paper explicitly identifies its channel by Eq. (3), which fixes the interpretation of its Section III expression. The decoded English and Chinese statements carry the same hypotheses and conclusion.",
+  "source_digest": "f7629c3d56493cc51c03974cd2865ce948c8bc64c30a5cd5a59e15ec8c442e73",
+  "target_id": "proposition"
+}

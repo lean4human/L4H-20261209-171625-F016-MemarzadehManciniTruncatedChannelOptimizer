@@ -1,0 +1,124 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $K\\ge 1$ be an integer and use the Fock basis $\\lvert 0\\rangle,\\ldots,\\lvert K\\rangle$ of $\\mathbb C^{K+1}$. Fix $0\\le N\\le K$, $0\\le\\varepsilon\\le1$ and $t\\ge0$. The number operator is\n\n$$\\mathcal N_K=\\operatorname{diag}(0,\\ldots,K).$$",
+      "id": "parameter-domain",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (K : ℕ) (N ε t : ℝ),\n    1 ≤ K → 0 ≤ N → N ≤ K → 0 ≤ ε → ε ≤ 1 → 0 ≤ t →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$A_j=\\sum_{c=j}^{K}\\sqrt{\\binom{c}{j}}\\,(1-f)^{(c-j)/2}f^{j/2}\n\\lvert c-j\\rangle\\langle c\\rvert,\\qquad",
+      "id": "amplitude-kraus",
+      "lean_fragment": "noncomputable def MemarzadehMancini.amplitudeKraus {K : ℕ} (j : Index K)\n    (f : ℝ) : State K :=\n  Matrix.of fun r c =>\n    if r.val + j.val = c.val then\n      if j.val ≤ c.val then\n        Complex.ofReal\n          (Real.sqrt (Nat.choose c.val j.val) *\n            (Real.sqrt (1 - f)) ^ (c.val - j.val) *\n            (Real.sqrt f) ^ j.val)\n      else 0\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "P_k=\\sum_{c=0}^{K}\\sqrt{\\frac{(2c^2\\eta)^k}{k!}}\\,e^{-c^2\\eta}\n\\lvert c\\rangle\\langle c\\rvert.$$\n\nThe phase index $k$ still ranges over all nonnegative integers. Let $S(\\sigma)=-\\operatorname{Tr}(\\sigma\\log_2\\sigma)$ be the von Neumann entropy, with $0\\log_2 0=0$.",
+      "id": "phase-kraus",
+      "lean_fragment": "noncomputable def MemarzadehMancini.phaseKraus {K : ℕ} (k : ℕ)\n    (eta : ℝ) : State K :=\n  Matrix.of fun r c =>\n    if r = c then\n      Complex.ofReal\n        (Real.sqrt (((2 : ℝ) * (r.val : ℝ)^2 * eta) ^ k /\n          (Nat.factorial k : ℝ)) *\n          Real.exp (-((r.val : ℝ)^2 * eta)))\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An admissible input $\\rho$ is positive semidefinite with $\\operatorname{Tr}\\rho=1$ and $\\operatorname{Tr}(\\rho\\mathcal N_K)=N$. Use the loss–dephasing channel from Eqs. (3)–(5) restricted to this subspace.\n\n$$\\Phi_{\\varepsilon,t}(\\rho)=\\sum_{j=0}^{K}\\sum_{k=0}^{\\infty}\n(A_jP_k)\\rho(A_jP_k)^\\dagger,\\qquad\nf=1-e^{-2(1-\\varepsilon)t},\\quad \\eta=\\varepsilon t.$$",
+      "id": "kraus-channel",
+      "lean_fragment": "noncomputable def MemarzadehMancini.lossDephasingChannel {K : ℕ} (ε t : ℝ)\n    (ρ : State K) : State K :=\n  let f := 1 - Real.exp (-2 * (1 - ε) * t)\n  ∑ j : Index K, ∑' k : ℕ,\n    (amplitudeKraus j f * phaseKraus k (ε * t)) * ρ *\n      (amplitudeKraus j f * phaseKraus k (ε * t))ᴴ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $K\\ge 1$ be an integer and use the Fock basis $\\lvert 0\\rangle,\\ldots,\\lvert K\\rangle$ of $\\mathbb C^{K+1}$. Fix $0\\le N\\le K$, $0\\le\\varepsilon\\le1$ and $t\\ge0$. The number operator is\n\n$$\\mathcal N_K=\\operatorname{diag}(0,\\ldots,K).$$\n\nAn admissible input $\\rho$ is positive semidefinite with $\\operatorname{Tr}\\rho=1$ and $\\operatorname{Tr}(\\rho\\mathcal N_K)=N$. Use the loss–dephasing channel from Eqs. (3)–(5) restricted to this subspace.",
+      "id": "admissible-energy",
+      "lean_fragment": "noncomputable def MemarzadehMancini.numberOperator (K : ℕ) : State K :=\n  Matrix.diagonal (fun i => (i.val : ℂ))\n\n/-- Eq. (10) in nats, with the continuous convention for zero eigenvalues. -/\nnoncomputable def MemarzadehMancini.vonNeumannEntropy {K : ℕ} (ρ : State K) : ℝ :=\n  if h : ρ.IsHermitian then\n    ∑ i, Real.negMulLog (h.eigenvalues i)\n  else 0\n\ndef MemarzadehMancini.admissible {K : ℕ} (N : ℝ) (ρ : State K) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1 ∧\n    (Matrix.trace (ρ * numberOperator K)).re = N",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- A binomial state from Eq. (14), with integer $1\\le M\\le K$, $0\\le\\mu\\le1$ and $M\\mu=N$.\n\n  $$\\lvert B_{M,\\mu}\\rangle=\\sum_{n=0}^{M}\n\\sqrt{\\binom{M}{n}\\mu^n(1-\\mu)^{M-n}}\\lvert n\\rangle.$$",
+      "id": "binomial-family",
+      "lean_fragment": "noncomputable def MemarzadehMancini.binomialKet {K : ℕ} (M : ℕ) (μ : ℝ) : Ket K :=\n  fun i =>\n    if i.val ≤ M then\n      Complex.ofReal\n        (Real.sqrt ((Nat.choose M i.val : ℝ) * μ ^ i.val * (1 - μ) ^ (M - i.val)))\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- A state from Eq. (11), with $\\alpha\\in\\mathbb R$.\n\n  $$\\lvert\\kappa_\\alpha\\rangle=\\sqrt{1-N/K}\\,\\lvert 0\\rangle+\n\\sqrt{N/K}\\,e^{i\\alpha K}\\lvert K\\rangle.$$",
+      "id": "kappa-family",
+      "lean_fragment": "noncomputable def MemarzadehMancini.kappaKet (K : ℕ) (N α : ℝ) : Ket K :=\n  fun i =>\n    if i.val = 0 then\n      Complex.ofReal (Real.sqrt (1 - N / K))\n    else if i.val = K then\n      Complex.ofReal (Real.sqrt (N / K)) *\n        Complex.exp (Complex.I * (α * K : ℂ))\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The phase index $k$ still ranges over all nonnegative integers. Let $S(\\sigma)=-\\operatorname{Tr}(\\sigma\\log_2\\sigma)$ be the von Neumann entropy, with $0\\log_2 0=0$.",
+      "id": "entropy",
+      "lean_fragment": "/-- Eq. (10) in nats, with the continuous convention for zero eigenvalues. -/\nnoncomputable def MemarzadehMancini.vonNeumannEntropy {K : ℕ} (ρ : State K) : ℝ :=\n  if h : ρ.IsHermitian then\n    ∑ i, Real.negMulLog (h.eigenvalues i)\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is it true that for every permitted $K,N,\\varepsilon,t$ there exists a ket $\\lvert\\phi\\rangle$ in one of the following two families with\n\n$$S\\!\\left(\\Phi_{\\varepsilon,t}(\\lvert\\phi\\rangle\\langle\\phi\\rvert)\\right)\n\\le S\\!\\left(\\Phi_{\\varepsilon,t}(\\rho)\\right).$$\n\nfor every admissible input $\\rho$?",
+      "id": "optimizer",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (K : ℕ) (N ε t : ℝ),\n    1 ≤ K → 0 ≤ N → N ≤ K → 0 ≤ ε → ε ≤ 1 → 0 ≤ t →\n      ∃ φ : Ket K, candidate K N φ ∧\n        ∀ ρ : State K, admissible N ρ →\n          vonNeumannEntropy (lossDephasingChannel ε t (rankOneDensity φ)) ≤\n            vonNeumannEntropy (lossDephasingChannel ε t ρ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-5c9abdd2113038b1ab1f5f26473fb806ebc22af4",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition expresses this universal optimizer claim using the paper’s Kraus channel, its exact mean-energy condition and the two normalized pure-state families. The registered TrureTuring counterexample negates the same proposition.",
+      "credit": "Laleh Memarzadeh and Stefano Mancini proposed Conjecture 1 in Section IV of arXiv:1605.04525v1 in 2016 and gave numerical evidence. The later formal qutrit refutation is a TrureTuring result.",
+      "motivation": "A fixed input energy makes the loss–dephasing entropy comparison meaningful in a finite Fock space. The conjecture asks whether two explicit families suffice to attain the minimum across the whole energy slice.",
+      "statement": "Is it true that for every permitted $K,N,\\varepsilon,t$ there exists a ket $\\lvert\\phi\\rangle$ in one of the following two families with\n\n$$S\\!\\left(\\Phi_{\\varepsilon,t}(\\lvert\\phi\\rangle\\langle\\phi\\rvert)\\right)\n\\le S\\!\\left(\\Phi_{\\varepsilon,t}(\\rho)\\right).$$\n\nfor every admissible input $\\rho$?\n\n- A binomial state from Eq. (14), with integer $1\\le M\\le K$, $0\\le\\mu\\le1$ and $M\\mu=N$.\n\n  $$\\lvert B_{M,\\mu}\\rangle=\\sum_{n=0}^{M}\n\\sqrt{\\binom{M}{n}\\mu^n(1-\\mu)^{M-n}}\\lvert n\\rangle.$$\n\n- A state from Eq. (11), with $\\alpha\\in\\mathbb R$.\n\n  $$\\lvert\\kappa_\\alpha\\rangle=\\sqrt{1-N/K}\\,\\lvert 0\\rangle+\n\\sqrt{N/K}\\,e^{i\\alpha K}\\lvert K\\rangle.$$",
+      "title": "Memarzadeh–Mancini Conjecture 1 on minimum output entropy in a truncated Fock space"
+    },
+    "zh": {
+      "contribution": "冻结命题采用论文的 Kraus 信道、精确的平均能量约束及两个归一化纯态族，形式化该全称最优性猜想。TrureTuring 登记的三维反例否证同一个命题。",
+      "credit": "Laleh Memarzadeh 与 Stefano Mancini 于 2016 年在 arXiv:1605.04525v1 第 IV 节提出猜想 1 并给出数值证据。后续的三维形式化否证归于 TrureTuring。",
+      "motivation": "固定输入能量后，可以比较有限维福克空间中损耗–退相位信道的输出熵。猜想询问整个固定能量截面上的最小值是否总能由两个显式态族之一达到。",
+      "statement": "对于每组允许的 $K,N,\\varepsilon,t$，是否都能从以下两个态族之一选出 $\\lvert\\phi\\rangle$，使每个可行输入 $\\rho$ 都满足\n\n$$S\\!\\left(\\Phi_{\\varepsilon,t}(\\lvert\\phi\\rangle\\langle\\phi\\rvert)\\right)\n\\le S\\!\\left(\\Phi_{\\varepsilon,t}(\\rho)\\right).$$\n\n- 式 (14) 的二项式态，其中 $M$ 为整数，$1\\le M\\le K$，$0\\le\\mu\\le1$，且 $M\\mu=N$。\n\n  $$\\lvert B_{M,\\mu}\\rangle=\\sum_{n=0}^{M}\n\\sqrt{\\binom{M}{n}\\mu^n(1-\\mu)^{M-n}}\\lvert n\\rangle.$$\n\n- 式 (11) 的态，其中 $\\alpha\\in\\mathbb R$。\n\n  $$\\lvert\\kappa_\\alpha\\rangle=\\sqrt{1-N/K}\\,\\lvert 0\\rangle+\n\\sqrt{N/K}\\,e^{i\\alpha K}\\lvert K\\rangle.$$",
+      "title": "Memarzadeh–Mancini 猜想 1：截断福克空间上的最小输出熵"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-171625-F016-MemarzadehManciniTruncatedChannelOptimizer",
+  "review_scope": {
+    "boundary_cases": "The truncation has at least two basis vectors. At N=0 and N=K feasible endpoint states are retained. At t=0 and the epsilon endpoints, the formulas specialize continuously, keeping the zero-exponent and zero-entropy conventions.",
+    "correspondence": {
+      "conclusion": "For every permitted parameter tuple, a single ket from the stated union satisfies S(Phi(|phi⟩⟨phi|)) ≤ S(Phi(rho)) for every admissible rho.",
+      "correspondence": "Fin (K+1) encodes the common Fock cutoff and the real trace condition encodes Eq. (9). Spectral entropy in nats has the same ordering as the paper’s base-two entropy.",
+      "definitions": "The cutoff restricts the Fock labels and the loss index. The phase index remains infinite. The diagonal number operator, the two kets and the spectral entropy follow Eqs. (9)–(11) and (14).",
+      "hypotheses": "The target takes natural K≥1, real N in [0,K], real epsilon in [0,1] and real t≥0. The comparison runs over positive semidefinite trace-one matrices with exact energy N.",
+      "reviewer": "site-review--TYeC_EROz25UE2LrQQO7mv9TC3oc1A3fFl--yjjhbU",
+      "scope": "The frozen proposition is the affirmative Conjecture 1 about the Kraus-defined channel. The actual optimizer, Gaussianity, multiple-use additivity and product-state capacity are distinct questions.",
+      "source_statement": "Section IV, Conjecture 1, PDF p. 4, asks whether one of the binomial and kappa families achieves the minimum output entropy of Eq. (3) in dimension K+1 at the fixed energy of Eq. (9)."
+    },
+    "dependencies": "The source model comes from Eqs. (3)–(5). Its fixed-energy optimum uses Eq. (9), the entropy of Eq. (10) and the ket families of Eqs. (11) and (14). The separate upstream refutation is part of the proof evidence.",
+    "domains": "The state type is a complex square matrix, the ket type is a complex vector, and all three physical parameters are real. The family parameter M is natural, mu belongs to [0,1], and alpha is real.",
+    "nonvacuity": "For each allowed K,N the endpoint mixture is an admissible comparator and M=K, mu=N/K is a normalized candidate. The kappa family also has a normalized feasible member at alpha=0.",
+    "preparer": "site-publication-5c9abdd2113038b1ab1f5f26473fb806ebc22af4",
+    "reviewer": "site-review--TYeC_EROz25UE2LrQQO7mv9TC3oc1A3fFl--yjjhbU",
+    "source_sha256": "f7629c3d56493cc51c03974cd2865ce948c8bc64c30a5cd5a59e15ec8c442e73",
+    "target_digest": "25257cd0c424fa3dc7dd030f145bc6fc43ca3e08b88bf942a09573bae72a56bf"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Laleh Memarzadeh",
+      "Stefano Mancini"
+    ],
+    "locator": "Section IV, Conjecture 1, PDF p. 4. The channel, energy constraint, entropy and kappa states are in Eqs. (3)–(5), (9)–(11) on p. 2. The binomial family is in Eq. (14) on p. 3.",
+    "path": "README.md",
+    "prior_credit": "Laleh Memarzadeh and Stefano Mancini posed Conjecture 1 and gave numerical evidence in arXiv v1. TrureTuring later formalized a qutrit refutation for the channel of Eqs. (3)–(5) and the exact energy constraint of Eq. (9).",
+    "revision": "5c9abdd2113038b1ab1f5f26473fb806ebc22af4",
+    "sha256": "f7629c3d56493cc51c03974cd2865ce948c8bc64c30a5cd5a59e15ec8c442e73"
+  },
+  "source_digest": "f7629c3d56493cc51c03974cd2865ce948c8bc64c30a5cd5a59e15ec8c442e73",
+  "sources": {
+    "README.md": {
+      "sha256": "f7629c3d56493cc51c03974cd2865ce948c8bc64c30a5cd5a59e15ec8c442e73"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators Matrix ComplexOrder\n\nabbrev MemarzadehMancini.Index (K : ℕ) := Fin (K + 1)\n\nabbrev MemarzadehMancini.State (K : ℕ) :=\n  Matrix (MemarzadehMancini.Index K) (MemarzadehMancini.Index K) ℂ\n\nabbrev MemarzadehMancini.Ket (K : ℕ) := MemarzadehMancini.Index K → ℂ\n\nopen MemarzadehMancini\n\n/-- Amplitude damping in the truncated Fock basis, from Eq. (4). -/\nnoncomputable def MemarzadehMancini.amplitudeKraus {K : ℕ} (j : Index K)\n    (f : ℝ) : State K :=\n  Matrix.of fun r c =>\n    if r.val + j.val = c.val then\n      if j.val ≤ c.val then\n        Complex.ofReal\n          (Real.sqrt (Nat.choose c.val j.val) *\n            (Real.sqrt (1 - f)) ^ (c.val - j.val) *\n            (Real.sqrt f) ^ j.val)\n      else 0\n    else 0\n\n/-- Phase damping in the truncated Fock basis, from Eq. (5). -/\nnoncomputable def MemarzadehMancini.phaseKraus {K : ℕ} (k : ℕ)\n    (eta : ℝ) : State K :=\n  Matrix.of fun r c =>\n    if r = c then\n      Complex.ofReal\n        (Real.sqrt (((2 : ℝ) * (r.val : ℝ)^2 * eta) ^ k /\n          (Nat.factorial k : ℝ)) *\n          Real.exp (-((r.val : ℝ)^2 * eta)))\n    else 0\n\n/-- The channel in Eq. (3). The phase index ranges over all natural numbers. -/\nnoncomputable def MemarzadehMancini.lossDephasingChannel {K : ℕ} (ε t : ℝ)\n    (ρ : State K) : State K :=\n  let f := 1 - Real.exp (-2 * (1 - ε) * t)\n  ∑ j : Index K, ∑' k : ℕ,\n    (amplitudeKraus j f * phaseKraus k (ε * t)) * ρ *\n      (amplitudeKraus j f * phaseKraus k (ε * t))ᴴ\n\nnoncomputable def MemarzadehMancini.numberOperator (K : ℕ) : State K :=\n  Matrix.diagonal (fun i => (i.val : ℂ))\n\n/-- Eq. (10) in nats, with the continuous convention for zero eigenvalues. -/\nnoncomputable def MemarzadehMancini.vonNeumannEntropy {K : ℕ} (ρ : State K) : ℝ :=\n  if h : ρ.IsHermitian then\n    ∑ i, Real.negMulLog (h.eigenvalues i)\n  else 0\n\ndef MemarzadehMancini.admissible {K : ℕ} (N : ℝ) (ρ : State K) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1 ∧\n    (Matrix.trace (ρ * numberOperator K)).re = N\n\nnoncomputable def MemarzadehMancini.binomialKet {K : ℕ} (M : ℕ) (μ : ℝ) : Ket K :=\n  fun i =>\n    if i.val ≤ M then\n      Complex.ofReal\n        (Real.sqrt ((Nat.choose M i.val : ℝ) * μ ^ i.val * (1 - μ) ^ (M - i.val)))\n    else 0\n\nnoncomputable def MemarzadehMancini.kappaKet (K : ℕ) (N α : ℝ) : Ket K :=\n  fun i =>\n    if i.val = 0 then\n      Complex.ofReal (Real.sqrt (1 - N / K))\n    else if i.val = K then\n      Complex.ofReal (Real.sqrt (N / K)) *\n        Complex.exp (Complex.I * (α * K : ℂ))\n    else 0\n\nnoncomputable def MemarzadehMancini.rankOneDensity {K : ℕ} (φ : Ket K) : State K :=\n  Matrix.vecMulVec φ (star φ)\n\ndef MemarzadehMancini.candidate (K : ℕ) (N : ℝ) (φ : Ket K) : Prop :=\n  (∃ M : ℕ, 1 ≤ M ∧ M ≤ K ∧ ∃ μ : ℝ,\n    0 ≤ μ ∧ μ ≤ 1 ∧ (M : ℝ) * μ = N ∧ φ = binomialKet M μ) ∨\n    ∃ α : ℝ, φ = kappaKet K N α\n\n/-- Memarzadeh–Mancini Conjecture 1, arXiv:1605.04525v1, Section IV. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (K : ℕ) (N ε t : ℝ),\n    1 ≤ K → 0 ≤ N → N ≤ K → 0 ≤ ε → ε ≤ 1 → 0 ≤ t →\n      ∃ φ : Ket K, candidate K N φ ∧\n        ∀ ρ : State K, admissible N ρ →\n          vonNeumannEntropy (lossDephasingChannel ε t (rankOneDensity φ)) ≤\n            vonNeumannEntropy (lossDephasingChannel ε t ρ)\n",
+    "state": "preparing",
+    "target_digest": "25257cd0c424fa3dc7dd030f145bc6fc43ca3e08b88bf942a09573bae72a56bf"
+  },
+  "target_id": "proposition"
+}
