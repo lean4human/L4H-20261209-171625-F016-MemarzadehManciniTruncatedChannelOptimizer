@@ -24,6 +24,30 @@
           "value": "该猜想询问在有限维福克空间和固定输入能量下，是否总能从两个显式态族中选出输出熵最小的输入。"
         }
       },
+      "review": {
+        "boundary_cases": "The truncation has at least two basis vectors. At N=0 and N=K feasible endpoint states are retained. At t=0 and the epsilon endpoints, the formulas specialize continuously, keeping the zero-exponent and zero-entropy conventions.",
+        "correspondence": {
+          "conclusion": "For every permitted parameter tuple, a single ket from the stated union satisfies S(Phi(|phi⟩⟨phi|)) ≤ S(Phi(rho)) for every admissible rho.",
+          "correspondence": "Fin (K+1) encodes the common Fock cutoff and the real trace condition encodes Eq. (9). Spectral entropy in nats has the same ordering as the paper’s base-two entropy.",
+          "definitions": "The cutoff restricts the Fock labels and the loss index. The phase index remains infinite. The diagonal number operator, the two kets and the spectral entropy follow Eqs. (9)–(11) and (14).",
+          "hypotheses": "The target takes natural K≥1, real N in [0,K], real epsilon in [0,1] and real t≥0. The comparison runs over positive semidefinite trace-one matrices with exact energy N.",
+          "reviewer": "site-review--TYeC_EROz25UE2LrQQO7mv9TC3oc1A3fFl--yjjhbU",
+          "scope": "The frozen proposition is the affirmative Conjecture 1 about the Kraus-defined channel. The actual optimizer, Gaussianity, multiple-use additivity and product-state capacity are distinct questions.",
+          "source_statement": "Section IV, Conjecture 1, PDF p. 4, asks whether one of the binomial and kappa families achieves the minimum output entropy of Eq. (3) in dimension K+1 at the fixed energy of Eq. (9)."
+        },
+        "dependencies": "The source model comes from Eqs. (3)–(5). Its fixed-energy optimum uses Eq. (9), the entropy of Eq. (10) and the ket families of Eqs. (11) and (14). The separate upstream refutation is part of the proof evidence.",
+        "domains": "The state type is a complex square matrix, the ket type is a complex vector, and all three physical parameters are real. The family parameter M is natural, mu belongs to [0,1], and alpha is real.",
+        "evidence": {
+          "audit_sha256": "1bf3bc58e7af4773b63b9d935f15f8299ffa39f7bd5168a9d8339609da35f6cd",
+          "owner_pull_request": 1,
+          "proposal_sha256": "c7da7804b13f3ceee3234814c2ed01bd2ed21bf78f458e8290d12bc92f3d322d"
+        },
+        "nonvacuity": "For each allowed K,N the endpoint mixture is an admissible comparator and M=K, mu=N/K is a normalized candidate. The kappa family also has a normalized feasible member at alpha=0.",
+        "preparer": "site-publication-5c9abdd2113038b1ab1f5f26473fb806ebc22af4",
+        "reviewer": "site-review--TYeC_EROz25UE2LrQQO7mv9TC3oc1A3fFl--yjjhbU",
+        "source_sha256": "f7629c3d56493cc51c03974cd2865ce948c8bc64c30a5cd5a59e15ec8c442e73",
+        "target_digest": "25257cd0c424fa3dc7dd030f145bc6fc43ca3e08b88bf942a09573bae72a56bf"
+      },
       "source": {
         "authors": [
           "Laleh Memarzadeh",
@@ -35,7 +59,7 @@
         "revision": "5c9abdd2113038b1ab1f5f26473fb806ebc22af4",
         "sha256": "f7629c3d56493cc51c03974cd2865ce948c8bc64c30a5cd5a59e15ec8c442e73"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "25257cd0c424fa3dc7dd030f145bc6fc43ca3e08b88bf942a09573bae72a56bf"
     }
   }
