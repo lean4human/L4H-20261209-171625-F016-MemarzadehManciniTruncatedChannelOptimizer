@@ -9,5 +9,34 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-171625-F016-MemarzadehManciniTruncatedChannelOptimizer",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Is it true that for every permitted $K,N,\\varepsilon,t$ there exists a ket $\\lvert\\phi\\rangle$ in one of the following two families with\n\n$$S\\!\\left(\\Phi_{\\varepsilon,t}(\\lvert\\phi\\rangle\\langle\\phi\\rvert)\\right)\n\\le S\\!\\left(\\Phi_{\\varepsilon,t}(\\rho)\\right).$$\n\nfor every admissible input $\\rho$?\n\n- A binomial state from Eq. (14), with integer $1\\le M\\le K$, $0\\le\\mu\\le1$ and $M\\mu=N$.\n\n  $$\\lvert B_{M,\\mu}\\rangle=\\sum_{n=0}^{M}\n\\sqrt{\\binom{M}{n}\\mu^n(1-\\mu)^{M-n}}\\lvert n\\rangle.$$\n\n- A state from Eq. (11), with $\\alpha\\in\\mathbb R$.\n\n  $$\\lvert\\kappa_\\alpha\\rangle=\\sqrt{1-N/K}\\,\\lvert 0\\rangle+\n\\sqrt{N/K}\\,e^{i\\alpha K}\\lvert K\\rangle.$$",
+          "title": "Memarzadeh–Mancini Conjecture 1 on minimum output entropy in a truncated Fock space",
+          "value": "The conjecture asks whether a fixed-energy entropy minimizer can always be chosen from two explicit families in a finite Fock space."
+        },
+        "zh": {
+          "statement": "对于每组允许的 $K,N,\\varepsilon,t$，是否都能从以下两个态族之一选出 $\\lvert\\phi\\rangle$，使每个可行输入 $\\rho$ 都满足\n\n$$S\\!\\left(\\Phi_{\\varepsilon,t}(\\lvert\\phi\\rangle\\langle\\phi\\rvert)\\right)\n\\le S\\!\\left(\\Phi_{\\varepsilon,t}(\\rho)\\right).$$\n\n- 式 (14) 的二项式态，其中 $M$ 为整数，$1\\le M\\le K$，$0\\le\\mu\\le1$，且 $M\\mu=N$。\n\n  $$\\lvert B_{M,\\mu}\\rangle=\\sum_{n=0}^{M}\n\\sqrt{\\binom{M}{n}\\mu^n(1-\\mu)^{M-n}}\\lvert n\\rangle.$$\n\n- 式 (11) 的态，其中 $\\alpha\\in\\mathbb R$。\n\n  $$\\lvert\\kappa_\\alpha\\rangle=\\sqrt{1-N/K}\\,\\lvert 0\\rangle+\n\\sqrt{N/K}\\,e^{i\\alpha K}\\lvert K\\rangle.$$",
+          "title": "Memarzadeh–Mancini 猜想 1：截断福克空间上的最小输出熵",
+          "value": "该猜想询问在有限维福克空间和固定输入能量下，是否总能从两个显式态族中选出输出熵最小的输入。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Laleh Memarzadeh",
+          "Stefano Mancini"
+        ],
+        "locator": "Section IV, Conjecture 1, PDF p. 4. The channel, energy constraint, entropy and kappa states are in Eqs. (3)–(5), (9)–(11) on p. 2. The binomial family is in Eq. (14) on p. 3.",
+        "path": "README.md",
+        "prior_credit": "Laleh Memarzadeh and Stefano Mancini posed Conjecture 1 and gave numerical evidence in arXiv v1. TrureTuring later formalized a qutrit refutation for the channel of Eqs. (3)–(5) and the exact energy constraint of Eq. (9).",
+        "revision": "5c9abdd2113038b1ab1f5f26473fb806ebc22af4",
+        "sha256": "f7629c3d56493cc51c03974cd2865ce948c8bc64c30a5cd5a59e15ec8c442e73"
+      },
+      "state": "preparing",
+      "target_digest": "25257cd0c424fa3dc7dd030f145bc6fc43ca3e08b88bf942a09573bae72a56bf"
+    }
+  }
 }
